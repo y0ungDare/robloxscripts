@@ -1,6 +1,3 @@
 {
-  "version": 2,
-  "rewrites": [
-    { "source": "/test-loader", "destination": "/api/test-loader" }
-  ]
+  "version": 2
 }
