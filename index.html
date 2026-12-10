@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GitHub Loader Test</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0d1117;color:#fff;font-family:Arial,sans-serif}
+.card{width:min(720px,90vw);padding:32px;border:1px solid #2dd4bf;border-radius:18px;background:#161b22}
+h1{margin-top:0}.code{padding:18px;border-radius:10px;background:#090c10;overflow:auto;font-family:monospace;color:#5eead4}
+button{margin-top:16px;padding:12px 18px;border:0;border-radius:9px;cursor:pointer;font-weight:700}
+#status{margin-left:12px;color:#5eead4}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>GitHub Loader Test</h1>
+<p>This command loads the benign GUI test served from the GitHub-backed <code>/test-loader</code> route.</p>
+<div class="code" id="loader">loadstring(game:HttpGet("https://y0ungdare.vercel.app/test-loader", true))()</div>
+<button onclick="copyLoader()">Copy Test Loader</button><span id="status"></span>
+</div>
+<script>
+async function copyLoader(){
+  await navigator.clipboard.writeText(document.getElementById("loader").textContent);
+  document.getElementById("status").textContent="Copied!";
+}
+</script>
+</body>
+</html>
