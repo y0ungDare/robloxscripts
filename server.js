@@ -55,6 +55,17 @@ const server = http.createServer((req, res) => {
     return res.end(lua);
   }
 
+  if (req.url === "/menu-preview-muted.mp4") {
+    const video = fs.readFileSync(path.join(__dirname, "menu-preview-muted.mp4"));
+    res.writeHead(200, {
+      "Content-Type": "video/mp4",
+      "Content-Length": video.length,
+      "Accept-Ranges": "bytes",
+      "Cache-Control": "public, max-age=3600"
+    });
+    return res.end(video);
+  }
+
   if (req.url === "/" || req.url === "/index.html") {
     const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
     res.writeHead(200, {
