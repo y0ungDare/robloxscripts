@@ -12,8 +12,17 @@ const server = http.createServer((req, res) => {
     return res.end(lua);
   }
 
-  res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
-  res.end("GitHub-backed benign loader test is online.\n");
+  if (req.url === "/" || req.url === "/index.html") {
+    const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+    res.writeHead(200, {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "no-store"
+    });
+    return res.end(html);
+  }
+
+  res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+  res.end("Not found\n");
 });
 
 const port = process.env.PORT || 3000;
