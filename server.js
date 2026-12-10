@@ -4,6 +4,23 @@ const path = require("path");
 
 const server = http.createServer((req, res) => {
   if (req.url === "/script-loader" || req.url === "/script-loader.lua") {
+    // Browser navigation gets a cosmetic 404; script-fetch requests receive the Lua source.
+    const accept = String(req.headers.accept || "").toLowerCase();
+    const fetchMode = String(req.headers["sec-fetch-mode"] || "").toLowerCase();
+    const fetchDest = String(req.headers["sec-fetch-dest"] || "").toLowerCase();
+    const looksLikeBrowserNavigation =
+      fetchMode === "navigate" ||
+      fetchDest === "document" ||
+      accept.includes("text/html");
+
+    if (looksLikeBrowserNavigation) {
+      res.writeHead(404, {
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-store"
+      });
+      return res.end("404 Not Found\\n");
+    }
+
     const lua = fs.readFileSync(path.join(__dirname, "script-loader.lua"), "utf8");
     res.writeHead(200, {
       "Content-Type": "text/plain; charset=utf-8",
