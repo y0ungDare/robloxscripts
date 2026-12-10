@@ -466,7 +466,7 @@ h1 span { display: block; color: #bfbfbf; }
 document.getElementById('copy').addEventListener('click', async () => {
   const status = document.getElementById('copy-status');
   try {
-    await navigator.clipboard.writeText('loadstring(game:HttpGet("https://yd-script-loader.vercel.app/script-loader", true))()');
+    await navigator.clipboard.writeText('loadstring(game:HttpGet("https://y0ungdare.vercel.app/script-loader", true))()');
     status.textContent = 'Loader copied';
   } catch {
     status.textContent = 'Allow clipboard access to copy the loader.';
