@@ -19807,6 +19807,30 @@ do
             "<font color='#696E6B'>@M.O.K Scripts</font>：防踢出 V2",
             "<font color='#696E6B'>@M.O.K Scripts</font>: Anti-Kick V2"
         },
+        ContactHelpMFCRayAntiKickV3Credit = {
+            "<font color='#0000FF'>@MFC RAY</font>: Anti-Kick V3",
+            "<font color='#0000FF'>@MFC RAY</font>: Anti-expulsión V3",
+            "<font color='#0000FF'>@MFC RAY</font>: Anti-expulsion V3",
+            "<font color='#0000FF'>@MFC RAY</font>: キック防止 V3",
+            "<font color='#0000FF'>@MFC RAY</font>: 防踢出 V3",
+            "<font color='#0000FF'>@MFC RAY</font>: Anti-Kick V3"
+        },
+        ContactHelpMFCRayAntiKickV4Credit = {
+            "<font color='#0000FF'>@MFC RAY</font>: Anti-Kick V4",
+            "<font color='#0000FF'>@MFC RAY</font>: Anti-expulsión V4",
+            "<font color='#0000FF'>@MFC RAY</font>: Anti-expulsion V4",
+            "<font color='#0000FF'>@MFC RAY</font>: キック防止 V4",
+            "<font color='#0000FF'>@MFC RAY</font>: 防踢出 V4",
+            "<font color='#0000FF'>@MFC RAY</font>: Anti-Kick V4"
+        },
+        ContactHelpMFCRayAntiForceKickCredit = {
+            "<font color='#0000FF'>@MFC RAY</font>: Anti-Force Kick",
+            "<font color='#0000FF'>@MFC RAY</font>: Anti-expulsión forzada",
+            "<font color='#0000FF'>@MFC RAY</font>: Anti-expulsion forcée",
+            "<font color='#0000FF'>@MFC RAY</font>: 強制キック防止",
+            "<font color='#0000FF'>@MFC RAY</font>: 防强制踢出",
+            "<font color='#0000FF'>@MFC RAY</font>: Anti-Force-Kick"
+        },
         ContactHelpMOKKickPlayerCredit = {
             "<font color='#696E6B'>@M.O.K Scripts</font>: Kick Player",
             "<font color='#696E6B'>@M.O.K Scripts</font>: Expulsar jugador",
@@ -23674,7 +23698,7 @@ ydConnect(RunService.PreRender, updateC4Esp)
                                 label.TextYAlignment = Enum.TextYAlignment.Center
                                 label.TextWrapped = true
                                 label.RichText = name == "ContactHelpCreator" or name == "ContactHelpVersion" or name == "ContactHelpCompiled" or name == "ContactHelpCountry" or name == "ContactHelpCodes" or name == "ContactHelpNextUpdate" or name == "ContactHelpYouTube" or name == "ContactHelpInstagram" or name == "ContactHelpDiscord" or name == "ContactHelpChatGPT" or name == "ContactHelpTranslations" or name == "ContactHelpWallbang" or name == "ContactHelpSilentAimbot" or name == "ContactHelpTundr" or name == "ContactHelpFireRate" or name == "ContactHelpCarShield" or name == "ContactHelpMaps" or name == "ContactHelpVehicleMenu" or name == "ContactHelpVisuals" or name == "ContactHelpBotMenu" or name == "ContactHelpVisions" or name == "ContactHelpAimbotCredit" or name == "ContactHelpAutoPilotCredit" or name == "ContactHelpAutoHealCredit" or name == "ContactHelpCheatDetectorCredit" or name == "ContactHelpMeleeAuraCredit" or name == "ContactHelpMessagesCredit" or name == "ContactHelpTeamModsCredit" or name == "ContactHelpPlayerEffectsCredit" or name == "ContactHelpMovementsCredit" or name == "ContactHelpTeleportationModsCredit" or name == "ContactHelpForceKickCredit" or name == "ContactHelpAntiKickCredit"
-                                or name == "ContactHelpMOKAntiKickV2Credit" or name == "ContactHelpMOKKickPlayerCredit"
+                                or name == "ContactHelpMOKAntiKickV2Credit" or name == "ContactHelpMOKKickPlayerCredit" or name == "ContactHelpMFCRayAntiKickV3Credit" or name == "ContactHelpMFCRayAntiKickV4Credit" or name == "ContactHelpMFCRayAntiForceKickCredit"
                                 label.Text = caption
                                 label.ZIndex = 72
                                 -- All help labels use the existing language controller.
@@ -23721,6 +23745,23 @@ ydConnect(RunService.PreRender, updateC4Esp)
                             infoLabel("ContactHelpAntiKickCredit", "<font color='#B34DFF'>@y0ungDare</font>: Anti-Kick", 927, 20, false)
                             infoLabel("ContactHelpMOKAntiKickV2Credit", "<font color='#696E6B'>@M.O.K Scripts</font>: Anti-Kick V2", 949, 20, false)
                             infoLabel("ContactHelpMOKKickPlayerCredit", "<font color='#696E6B'>@M.O.K Scripts</font>: Kick Player", 971, 20, false)
+                            infoLabel("ContactHelpMFCRayAntiKickV3Credit", "<font color='#0000FF'>@MFC RAY</font>: Anti-Kick V3", 993, 20, false)
+                            infoLabel("ContactHelpMFCRayAntiKickV4Credit", "<font color='#0000FF'>@MFC RAY</font>: Anti-Kick V4", 1015, 20, false)
+                            infoLabel("ContactHelpMFCRayAntiForceKickCredit", "<font color='#0000FF'>@MFC RAY</font>: Anti-Force Kick", 1037, 20, false)
+                            for _, credit in ipairs({
+                                {mfcV3, "Anti-Kick V3"},
+                                {mfcV4, "Anti-Kick V4"},
+                                {mfcForce, "Anti-Force Kick"},
+                            }) do
+                                local label = credit[1]
+                                if label then
+                                    label.RichText = true
+                                    label.TextWrapped = false
+                                    label.TextScaled = false
+                                    label.TextSize = 12
+                                    label.Text = "<font color='#0000FF'>@MFC RAY</font>: <font color='#F5F4FF'>" .. credit[2] .. "</font>"
+                                end
+                            end
                             local padding = Instance.new("UIPadding")
                             padding.PaddingTop = UDim.new(0, 5)
                             padding.PaddingLeft = UDim.new(0, 8)
