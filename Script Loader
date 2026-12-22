@@ -19246,6 +19246,9 @@ do
         ["Anti-Fling"] = {"Anti-Fling", "Anti-empujones", "Anti-projection", "吹き飛ばし防止", "防甩飞", "Anti-Wegschleudern"},
         ["Anti-Kick"] = {"Anti-Kick", "Anti-expulsión", "Anti-expulsion", "キック防止", "防踢出", "Anti-Kick"},
         ["Anti-Kick V2"] = {"Anti-Kick V2", "Anti-expulsión V2", "Anti-expulsion V2", "キック防止 V2", "防踢出 V2", "Anti-Kick V2"},
+        ["Anti-Kick V3"] = {"Anti-Kick V3", "Anti-expulsión V3", "Anti-expulsion V3", "キック防止 V3", "防踢出 V3", "Anti-Kick V3"},
+        ["Anti-Kick V4"] = {"Anti-Kick V4", "Anti-expulsión V4", "Anti-expulsion V4", "キック防止 V4", "防踢出 V4", "Anti-Kick V4"},
+        ["Anti-Force Kick"] = {"Anti-Force Kick", "Anti-expulsión forzada", "Anti-expulsion forcée", "強制キック防止", "防强制踢出", "Anti-Force-Kick"},
         ["Kick Player"] = {"Kick Player", "Expulsar jugador", "Expulser le joueur", "プレイヤーをキック", "踢出玩家", "Spieler kicken"},
         ["Force Kick"] = {"Force Kick", "Expulsión forzada", "Expulsion forcée", "強制キック", "强制踢出", "Erzwungener Kick"},
         ["Host Menu"] = {"Host Menu", "Menú de host", "Menu hôte", "ホストメニュー", "主机菜单", "Host-Menü"},
@@ -19756,7 +19759,7 @@ do
         ContactHelpInformation = { "- Information -", "- Información -", "- Informations -", "- 情報 -", "- 信息 -", "- Informationen -" },
         ContactHelpCreator = { "<font color='#F0AF30'>- Creator:</font> y0ungDare", "<font color='#F0AF30'>- Creador:</font> y0ungDare", "<font color='#F0AF30'>- Créateur :</font> y0ungDare", "<font color='#F0AF30'>- 制作者:</font> y0ungDare", "<font color='#F0AF30'>- 作者：</font>y0ungDare", "<font color='#F0AF30'>- Ersteller:</font> y0ungDare" },
         ContactHelpVersion = { "<font color='#F0AF30'>- Version:</font> 4.5", "<font color='#F0AF30'>- Versión:</font> 4.5", "<font color='#F0AF30'>- Version :</font> 4.5", "<font color='#F0AF30'>- バージョン:</font> 4.5", "<font color='#F0AF30'>- 版本：</font>4.5", "<font color='#F0AF30'>- Version:</font> 4.5" },
-        ContactHelpCompiled = { "<font color='#F0AF30'>- Last Compiled:</font> November 29, 2026, 8:09 AM", "<font color='#F0AF30'>- Última compilación:</font> 29 de noviembre de 2026, 8:09 a. m.", "<font color='#F0AF30'>- Dernière compilation :</font> 29 novembre 2026, 08 h 09", "<font color='#F0AF30'>- 最終コンパイル:</font> 2026年11月29日 午前8:09", "<font color='#F0AF30'>- 最后编译：</font>2026年11月29日 上午8:09", "<font color='#F0AF30'>- Zuletzt kompiliert:</font> 29. November 2026, 08:09 Uhr" },
+        ContactHelpCompiled = { "<font color='#F0AF30'>- Last Compiled:</font> December 22, 2026, 5:34 PM", "<font color='#F0AF30'>- Última compilación:</font> 29 de noviembre de 2026, 8:09 a. m.", "<font color='#F0AF30'>- Dernière compilation :</font> 29 novembre 2026, 08 h 09", "<font color='#F0AF30'>- 最終コンパイル:</font> 2026年11月29日 午前8:09", "<font color='#F0AF30'>- 最后编译：</font>2026年11月29日 上午8:09", "<font color='#F0AF30'>- Zuletzt kompiliert:</font> 29. November 2026, 08:09 Uhr" },
         ContactHelpCountry = { "<font color='#F0AF30'>- Built in:</font> Canada", "<font color='#F0AF30'>- Creado en:</font> Canadá", "<font color='#F0AF30'>- Créé au</font> Canada", "<font color='#F0AF30'>- 制作国:</font> カナダ", "<font color='#F0AF30'>- 制作地：</font>加拿大", "<font color='#F0AF30'>- Erstellt in:</font> Kanada" },
         ContactHelpCodes = { "<font color='#F0AF30'>- Codes:</font> 138", "<font color='#F0AF30'>- Códigos:</font> 138", "<font color='#F0AF30'>- Codes :</font> 138", "<font color='#F0AF30'>- コード数:</font> 138", "<font color='#F0AF30'>- 代码数：</font>138", "<font color='#F0AF30'>- Codes:</font> 138" },
         ContactHelpNextUpdate = { "<font color='#F0AF30'>- Next Update:</font> Who Knows?", "<font color='#F0AF30'>- Próxima actualización:</font> ¿Quién sabe?", "<font color='#F0AF30'>- Prochaine mise à jour :</font> Qui sait ?", "<font color='#F0AF30'>- 次回の更新:</font> さあ、いつでしょう？", "<font color='#F0AF30'>- 下次更新：</font>谁知道呢？", "<font color='#F0AF30'>- Nächstes Update:</font> Wer weiß?" },
@@ -23683,7 +23686,7 @@ ydConnect(RunService.PreRender, updateC4Esp)
                             infoLabel("ContactHelpInformation", "- Information -", 79, 24, true)
                             infoLabel("ContactHelpCreator", "<font color='#F0AF30'>- Creator:</font> y0ungDare", 107, 20, false)
                             infoLabel("ContactHelpVersion", "<font color='#F0AF30'>- Version:</font> 4.5", 129, 20, false)
-                            infoLabel("ContactHelpCompiled", "<font color='#F0AF30'>- Last Compiled:</font> November 29, 2026, 8:09 AM", 151, 40, false)
+                            infoLabel("ContactHelpCompiled", "<font color='#F0AF30'>- Last Compiled:</font> December 22, 2026, 5:34 PM", 151, 40, false)
                             infoLabel("ContactHelpCountry", "<font color='#F0AF30'>- Built in:</font> Canada", 193, 20, false)
                             infoLabel("ContactHelpCodes", "<font color='#F0AF30'>- Codes:</font> 138", 215, 20, false)
                             infoLabel("ContactHelpNextUpdate", "<font color='#F0AF30'>- Next Update:</font> Who Knows?", 237, 20, false)
@@ -33465,6 +33468,288 @@ do
             {"AntiKickToggle",119},
             {"AntiKickV2Toggle",139},
         }
+
+
+        local function hostLanguageIndex()
+            local caption = LanguageToggle.Text
+            local names = {"English", "Español", "Français", "日本語", "中文（简体）", "Deutsch"}
+            for i, name in ipairs(names) do
+                if caption:find(name, 1, true) then return i end
+            end
+            return 1
+        end
+        local hostButtonTranslations = {
+            AntiKickV3 = {
+                {"Anti-Kick V3", "ON", "OFF"},
+                {"Anti-expulsión V3", "ACTIVADO", "DESACTIVADO"},
+                {"Anti-expulsion V3", "ACTIVÉ", "DÉSACTIVÉ"},
+                {"キック防止 V3", "オン", "オフ"},
+                {"防踢出 V3", "开启", "关闭"},
+                {"Anti-Kick V3", "AN", "AUS"},
+            },
+            AntiKickV4 = {
+                {"Anti-Kick V4", "ON", "OFF"},
+                {"Anti-expulsión V4", "ACTIVADO", "DESACTIVADO"},
+                {"Anti-expulsion V4", "ACTIVÉ", "DÉSACTIVÉ"},
+                {"キック防止 V4", "オン", "オフ"},
+                {"防踢出 V4", "开启", "关闭"},
+                {"Anti-Kick V4", "AN", "AUS"},
+            },
+            AntiForceKick = {
+                {"Anti-Force Kick", "ON", "OFF"},
+                {"Anti-expulsión forzada", "ACTIVADO", "DESACTIVADO"},
+                {"Anti-expulsion forcée", "ACTIVÉ", "DÉSACTIVÉ"},
+                {"強制キック防止", "オン", "オフ"},
+                {"防强制踢出", "开启", "关闭"},
+                {"Anti-Force-Kick", "AN", "AUS"},
+            },
+        }
+        local function hostToggleCaption(kind, enabled)
+            local row = hostButtonTranslations[kind][hostLanguageIndex()]
+            return row[1] .. ": " .. (enabled and row[2] or row[3])
+        end
+
+        -- Anti-Kick V3 uses the supplied "anti-kick better version" behavior.
+        local antiKickV3 = Instance.new("TextButton")
+        antiKickV3.Name = "AntiKickV3Toggle"
+        antiKickV3.Parent = hostPage
+        antiKickV3.Position = UDim2.fromOffset(8, 159)
+        antiKickV3.Size = UDim2.new(1, -16, 0, 20)
+        antiKickV3.BackgroundColor3 = Color3.fromRGB(19, 9, 49)
+        antiKickV3.BackgroundTransparency = 0.82
+        antiKickV3.BorderSizePixel = 0
+        antiKickV3.AutoButtonColor = false
+        antiKickV3.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.SemiBold, Enum.FontStyle.Normal)
+        antiKickV3.TextColor3 = Color3.fromRGB(1, 244, 253)
+        antiKickV3.TextStrokeColor3 = Color3.fromRGB(10, 5, 25)
+        antiKickV3.TextStrokeTransparency = 0.28
+        antiKickV3.TextXAlignment = Enum.TextXAlignment.Left
+        antiKickV3.TextYAlignment = Enum.TextYAlignment.Center
+        antiKickV3.TextSize = 13
+        antiKickV3.ZIndex = 52
+
+        local antiKickV3Enabled = false
+        local antiKickV3Connection
+        local function updateAntiKickV3()
+            antiKickV3.Text = hostToggleCaption("AntiKickV3", antiKickV3Enabled)
+        end
+        local function stopAntiKickV3()
+            if antiKickV3Connection then antiKickV3Connection:Disconnect(); antiKickV3Connection=nil end
+        end
+        local function setAntiKickV3(value)
+            antiKickV3Enabled = value == true
+            getgenv().ReplicationDisabled = antiKickV3Enabled
+            stopAntiKickV3()
+            if antiKickV3Enabled then
+                antiKickV3Connection = game:GetService("RunService").Stepped:Connect(function()
+                    if getgenv().ReplicationDisabled then
+                        setsimulationradius(0)
+                        if getsimulationradius() ~= 0 then error("Anti-Kick V3 simulation radius check failed", 0) end
+                        game:GetService("Players").LocalPlayer.ReplicationFocus = nil
+                    end
+                end)
+            else
+                setsimulationradius(1000)
+                if getsimulationradius() ~= 1000 then error("Anti-Kick V3 simulation radius restore failed", 0) end
+                game:GetService("Players").LocalPlayer.ReplicationFocus = workspace
+            end
+            updateAntiKickV3()
+        end
+        ydPreset.bindTracked("anti_kick_v3", antiKickV3, antiKickV3.Activated, function()
+            setAntiKickV3(not antiKickV3Enabled)
+        end)
+        ydPreset.choice("anti_kick_v3", function() return antiKickV3Enabled end, setAntiKickV3)
+        antiKickV3.Destroying:Connect(function()
+            antiKickV3Enabled=false
+            getgenv().ReplicationDisabled=false
+            stopAntiKickV3()
+        end)
+        updateAntiKickV3()
+
+        -- Anti-Kick V4: supplied continuous simulation-radius behavior.
+        local antiKickV4 = Instance.new("TextButton")
+        antiKickV4.Name = "AntiKickV4Toggle"
+        antiKickV4.Parent = hostPage
+        antiKickV4.Position = UDim2.fromOffset(8, 179)
+        antiKickV4.Size = UDim2.new(1, -16, 0, 20)
+        antiKickV4.BackgroundColor3 = Color3.fromRGB(19, 9, 49)
+        antiKickV4.BackgroundTransparency = 0.82
+        antiKickV4.BorderSizePixel = 0
+        antiKickV4.AutoButtonColor = false
+        antiKickV4.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.SemiBold, Enum.FontStyle.Normal)
+        antiKickV4.TextColor3 = Color3.fromRGB(1, 244, 253)
+        antiKickV4.TextStrokeColor3 = Color3.fromRGB(10, 5, 25)
+        antiKickV4.TextStrokeTransparency = 0.28
+        antiKickV4.TextXAlignment = Enum.TextXAlignment.Left
+        antiKickV4.TextYAlignment = Enum.TextYAlignment.Center
+        antiKickV4.TextSize = 13
+        antiKickV4.ZIndex = 52
+        local antiKickV4Enabled = false
+        local antiKickV4Generation = 0
+        local function updateAntiKickV4()
+            antiKickV4.Text = hostToggleCaption("AntiKickV4", antiKickV4Enabled)
+        end
+        local function setAntiKickV4(value)
+            antiKickV4Enabled = value == true
+            antiKickV4Generation += 1
+            local generation = antiKickV4Generation
+            getgenv().ReplicationDisabled = antiKickV4Enabled
+            if antiKickV4Enabled then
+                task.spawn(function()
+                    while antiKickV4Enabled and generation == antiKickV4Generation do
+                        task.wait()
+                        if getgenv().ReplicationDisabled then
+                            setsimulationradius(0)
+                        else
+                            setsimulationradius(1000)
+                        end
+                    end
+                end)
+            else
+                setsimulationradius(1000)
+            end
+            updateAntiKickV4()
+        end
+        ydPreset.bindTracked("anti_kick_v4", antiKickV4, antiKickV4.Activated, function()
+            setAntiKickV4(not antiKickV4Enabled)
+        end)
+        ydPreset.choice("anti_kick_v4", function() return antiKickV4Enabled end, setAntiKickV4)
+        antiKickV4.Destroying:Connect(function()
+            antiKickV4Enabled = false
+            antiKickV4Generation += 1
+            getgenv().ReplicationDisabled = false
+        end)
+        updateAntiKickV4()
+
+        -- Anti-Force Kick: supplied anti-fling + anti-force-kick behavior as a toggle.
+        local antiForceKick = Instance.new("TextButton")
+        antiForceKick.Name = "AntiForceKickToggle"
+        antiForceKick.Parent = hostPage
+        antiForceKick.Position = UDim2.fromOffset(8, 199)
+        antiForceKick.Size = UDim2.new(1, -16, 0, 20)
+        antiForceKick.BackgroundColor3 = Color3.fromRGB(19, 9, 49)
+        antiForceKick.BackgroundTransparency = 0.82
+        antiForceKick.BorderSizePixel = 0
+        antiForceKick.AutoButtonColor = false
+        antiForceKick.FontFace = Font.new("rbxasset://fonts/families/RobotoCondensed.json", Enum.FontWeight.SemiBold, Enum.FontStyle.Normal)
+        antiForceKick.TextColor3 = Color3.fromRGB(1, 244, 253)
+        antiForceKick.TextStrokeColor3 = Color3.fromRGB(10, 5, 25)
+        antiForceKick.TextStrokeTransparency = 0.28
+        antiForceKick.TextXAlignment = Enum.TextXAlignment.Left
+        antiForceKick.TextYAlignment = Enum.TextYAlignment.Center
+        antiForceKick.TextSize = 13
+        antiForceKick.ZIndex = 52
+
+        local antiForceKickEnabled = false
+        local antiForceKickCleanup
+
+        local function updateAntiForceKick()
+            antiForceKick.Text = hostToggleCaption("AntiForceKick", antiForceKickEnabled)
+        end
+
+        local function stopAntiForceKick()
+            if antiForceKickCleanup then
+                local cleanup = antiForceKickCleanup
+                antiForceKickCleanup = nil
+                cleanup()
+            end
+        end
+
+        local function startAntiForceKick()
+            stopAntiForceKick()
+            local env = getgenv()
+            local player = game:GetService("Players").LocalPlayer
+            local cars = workspace:WaitForChild("CarContainer")
+            local modified, prompts, connections = {}, {}, {}
+            local running = true
+            env.ReplicationDisabled = true
+
+            local function getHumanoid()
+                local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+                return h and h.Health > 0 and h or nil
+            end
+            local function connect(signal, fn)
+                table.insert(connections, signal:Connect(fn))
+            end
+            local function modify(part)
+                if not part:IsA("BasePart") or part.CollisionGroup == "Wheels" then return end
+                modified[part] = modified[part] or {part.CanCollide, part.CanTouch}
+                part.CanCollide, part.CanTouch = false, false
+                if not (part:IsA("Seat") or part:IsA("VehicleSeat")) or part.Name ~= part.ClassName or prompts[part] then return end
+                local prompt = Instance.new("ProximityPrompt")
+                prompt.ActionText, prompt.MaxActivationDistance, prompt.RequiresLineOfSight = "Enter", 10, false
+                prompt.Enabled = false
+                prompt.Parent = part
+                prompts[part] = prompt
+                prompt.Triggered:Connect(function()
+                    local h = getHumanoid()
+                    if h then part:Sit(h) end
+                end)
+            end
+
+            connect(cars.DescendantAdded, modify)
+            for _, part in cars:GetDescendants() do
+                if part:IsA("BasePart") then modify(part) end
+            end
+
+            task.spawn(function()
+                while running do
+                    local h = getHumanoid()
+                    for seat, prompt in pairs(prompts) do
+                        if seat.Parent and prompt.Parent then
+                            prompt.Enabled = not seat.Occupant and not (h and h.SeatPart)
+                        end
+                    end
+                    if setsimulationradius then
+                        setsimulationradius(env.ReplicationDisabled and 0 or math.huge)
+                    end
+                    task.wait()
+                end
+            end)
+
+            antiForceKickCleanup = function()
+                running = false
+                env.ReplicationDisabled = false
+                for _, c in ipairs(connections) do pcall(function() c:Disconnect() end) end
+                for part, v in pairs(modified) do
+                    if part.Parent then
+                        pcall(function()
+                            part.CanCollide, part.CanTouch = v[1], v[2]
+                        end)
+                    end
+                end
+                for _, prompt in pairs(prompts) do
+                    pcall(function() prompt:Destroy() end)
+                end
+                if setsimulationradius then pcall(function() setsimulationradius(math.huge) end) end
+            end
+        end
+
+        local function setAntiForceKick(value)
+            antiForceKickEnabled = value == true
+            if antiForceKickEnabled then startAntiForceKick() else stopAntiForceKick() end
+            updateAntiForceKick()
+        end
+
+        ydPreset.bindTracked("anti_force_kick", antiForceKick, antiForceKick.Activated, function()
+            setAntiForceKick(not antiForceKickEnabled)
+        end)
+        ydPreset.choice("anti_force_kick", function() return antiForceKickEnabled end, setAntiForceKick)
+        antiForceKick.Destroying:Connect(function()
+            antiForceKickEnabled = false
+            stopAntiForceKick()
+        end)
+        updateAntiForceKick()
+
+
+        ydConnect(LanguageToggle:GetPropertyChangedSignal("Text"), function()
+            task.defer(function()
+                if antiKickV3.Parent then updateAntiKickV3() end
+                if antiKickV4.Parent then updateAntiKickV4() end
+                if antiForceKick.Parent then updateAntiForceKick() end
+            end)
+        end)
+
         for _, info in ipairs(order) do
             local btn = mainModsPage:FindFirstChild(info[1])
             if btn then
