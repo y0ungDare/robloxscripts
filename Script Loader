@@ -27410,6 +27410,10 @@ end
                     if hp then hp.CFrame = targetRoot.CFrame end
                     event:FireServer(target, nil, 1)
                 end)
+                -- Added from loopkill; the original AutoHvH code above is unchanged.
+                -- Gun fire with auto reload, Silent Aimbot target and Melee Aura.
+                pcall(shootBotTarget, target)
+                pcall(originalMeleeAuraAttack, target)
                 task.wait(0.01)
             end
             local hp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
