@@ -26375,7 +26375,6 @@ end
         local slotManuallySelected = false
         local botFollowing, botLeader, protectedPlayer = false, nil, nil
         local botAttackTarget, autoDefend = nil, false
-        local loopAttackTarget = nil -- .loopkill persists through target respawns until .stop
         local botAutoArrest = false -- independent bot use of original Arrest Aura remote
 
         -- Original physics stick/follow mechanism from the supplied code.
@@ -26689,7 +26688,7 @@ end
         end
         -- Target shooting adapted from the supplied ShootEvent call.
         -- The uploaded hard-coded workspace.spidersammy532972 reference is replaced
-        -- with the Player selected by .kill/.loopkill or protect retaliation.
+        -- with the Player selected by .kill or protect retaliation.
         local function shootBotTarget(target)
             if not target or target == player or target.Parent ~= Players then return end
             if os.clock() - botFollowState.lastTargetShot < 0.12 then return end
@@ -27199,7 +27198,7 @@ end
         botHelp.TextYAlignment = Enum.TextYAlignment.Top
         botHelp.TextXAlignment = Enum.TextXAlignment.Left
         botHelp.TextColor3 = Color3.fromRGB(170, 225, 230)
-        botHelp.Text = "BOT COMMANDS (type in Roblox chat):\n.give username perms  - owner grants access\n.remove username perms  - owner revokes access\n.bots username1,username2,...  - register bot accounts as allies (.bots clear resets)\n.autoarrest  - toggle original Arrest Aura on all bots\n.autohvh username/nickname  - AutoHvH target\n.unautohvh  - stop AutoHvH\n.check perms  - show permitted players\n.protect / .protect username  - orbit; RageKill whoever kills the bot controller\n.kill username  - repeat attack\n.loopkill username  - keep attacking through respawns until .stop\n.orbit  - circle the controller\n.orbit username  - circle that player\n.bring  - teleport bots to controller\n.stage  - teleport bots to stage coordinates\n.follow  - follow controller\n.follow username  - follow that player\n.dance  - dance\n.form1  - two rows behind current target\n.form2  - wide line at current target\n.formc  - six-position U formation\n.stop  - stop all bot actions in place"
+        botHelp.Text = "BOT COMMANDS (type in Roblox chat):\n.give username perms  - owner grants access\n.remove username perms  - owner revokes access\n.bots username1,username2,...  - register bot accounts as allies (.bots clear resets)\n.autoarrest  - toggle original Arrest Aura on all bots\n.autohvh username/nickname  - AutoHvH target\n.unautohvh  - stop AutoHvH\n.check perms  - show permitted players\n.protect / .protect username  - orbit; RageKill whoever kills the bot controller\n.kill username  - repeat attack\n.orbit  - circle the controller\n.orbit username  - circle that player\n.bring  - teleport bots to controller\n.stage  - teleport bots to stage coordinates\n.follow  - follow controller\n.follow username  - follow that player\n.dance  - dance\n.form1  - two rows behind current target\n.form2  - wide line at current target\n.formc  - six-position U formation\n.stop  - stop all bot actions in place"
         botHelp.ZIndex = 73
         -- Bot Menu localization: command syntax, usernames and URL stay unchanged.
         -- Uses the same six languages as the existing Language button.
@@ -27234,7 +27233,6 @@ end
             {".bots username1,username2,...", "register bot accounts as allies (.bots clear resets)", "registrar bots como aliados (.bots clear restablece)", "enregistrer les bots comme alliés (.bots clear réinitialise)", "ボットを味方として登録（.bots clearで解除）", "将机器人登记为队友（.bots clear 重置）", "Bot-Konten als Verbündete registrieren (.bots clear setzt zurück)"},
             {".protect / .protect username", "orbit; RageKill whoever kills the bot controller", "orbitar; RageKill a quien mate al controlador", "orbiter; RageKill celui qui tue le contrôleur", "周回し、ボット管理者を倒した相手にRageKill", "环绕；对杀死机器人控制者的人执行 RageKill", "umkreisen; RageKill gegen den Killer des Bot-Steuernden"},
             {".kill username", "repeat attack", "repetir ataque", "attaquer à répétition", "繰り返し攻撃", "重复攻击", "Wiederholt angreifen"},
-            {".loopkill username", "keep attacking through respawns until .stop", "atacar incluso tras reaparecer hasta .stop", "attaquer même après réapparition jusqu'à .stop", "復活後も.stopまで攻撃", "重生后继续攻击直到 .stop", "Auch nach Respawn bis .stop angreifen"},
             {".orbit", "circle the controller", "rodear al controlador", "tourner autour du contrôleur", "操作する人の周囲を回る", "围绕控制者旋转", "Steuernden umkreisen"},
             {".orbit username", "circle that player", "rodear a ese jugador", "tourner autour du joueur", "そのプレイヤーの周囲を回る", "围绕该玩家旋转", "Spieler umkreisen"},
             {".bring", "teleport bots to controller", "teletransportar bots al controlador", "téléporter les bots au contrôleur", "ボットを操作する人へ転送", "将机器人传送至控制者", "Bots zum Steuernden teleportieren"},
@@ -27362,6 +27360,8 @@ end
         local botAutoHvHBusy = false
         local botAutoHvHLastAction = 0
         local botAutoHvHStopKill = false
+        local botAutoHvHName = nil -- saved target Username, used when the target rejoins
+        local botAutoHvHUserId = nil -- saved target UserId, used when the target rejoins
 
         local function botHvHHasKnife()
             local ch = player.Character
@@ -27410,7 +27410,6 @@ end
                     if hp then hp.CFrame = targetRoot.CFrame end
                     event:FireServer(target, nil, 1)
                 end)
-                -- Added from loopkill; the original AutoHvH code above is unchanged.
                 -- Gun fire with auto reload, Silent Aimbot target and Melee Aura.
                 pcall(shootBotTarget, target)
                 pcall(originalMeleeAuraAttack, target)
@@ -27445,6 +27444,8 @@ end
         local function stopBotAutoHvH()
             botAutoHvH = false
             botAutoHvHTarget = nil
+            botAutoHvHName = nil
+            botAutoHvHUserId = nil
             botAutoHvHBusy = false
             botAutoHvHStopKill = true
         end
@@ -27454,9 +27455,36 @@ end
             stopBotAutoHvH()
             botAutoHvH = true
             botAutoHvHTarget = target
+            botAutoHvHName = target.Name
+            botAutoHvHUserId = target.UserId
             botAutoHvHStopKill = false
             task.spawn(function()
-                while ydAlive and botMode and botAutoHvH and botAutoHvHTarget == target and target.Parent == Players do
+                while ydAlive and botMode and botAutoHvH and botAutoHvHTarget == target do
+                    -- Keep AutoHvH active if the target leaves. When the same account
+                    -- (UserId, then Username) rejoins, lock onto that new Player.
+                    if target.Parent ~= Players then
+                        local rejoined = nil
+                        for _, candidate in ipairs(Players:GetPlayers()) do
+                            if candidate ~= player and candidate ~= selectedController
+                                and not isBotListener(candidate)
+                                and ((botAutoHvHUserId and candidate.UserId == botAutoHvHUserId)
+                                    or (botAutoHvHName and candidate.Name:lower() == botAutoHvHName:lower())) then
+                                rejoined = candidate
+                                break
+                            end
+                        end
+                        if rejoined then
+                            target = rejoined
+                            botAutoHvHTarget = target
+                            botAutoHvHName = target.Name
+                            botAutoHvHUserId = target.UserId
+                            botAutoHvHLastAction = 0
+                            botAutoHvHBusy = false
+                        else
+                            task.wait(0.25)
+                            continue
+                        end
+                    end
                     local ok, err = pcall(function()
                         if botAutoHvHBusy or os.clock() - botAutoHvHLastAction < 0.5 then return end
                         local ch = target.Character
@@ -27499,7 +27527,6 @@ end
                 botAttackTarget, autoDefend, botOrbit = nil, false, false
                 y0ungDareMenuv45:SetAttribute("BotAimTargetUserId", nil)
                 stopProtectMonitoring()
-                loopAttackTarget = nil
                 stopBotAutoHvH()
                 botAutoArrest = false
                 botFollowState.autoGuns = false
@@ -27558,6 +27585,16 @@ end
                             if c == player.Character and h and h.Health > 0 and root and backpack then
                                 local mp5 = c:FindFirstChild("MP5") or backpack:FindFirstChild("MP5")
                                 if not mp5 then
+                                    -- Same wait as the Respawn at Death Location code:
+                                    -- Criminals must finish spawn protection before moving.
+                                    task.wait(0.5)
+                                    while ydAlive and botMode and botFollowState.autoGuns
+                                        and generation == botFollowState.autoGunsGeneration
+                                        and c == player.Character and h.Health > 0
+                                        and player.Team and player.Team.Name == "Criminals"
+                                        and c:FindFirstChildWhichIsA("ForceField", true) do
+                                        task.wait(0.1)
+                                    end
                                     local home = root.CFrame
                                     local mp5Pos = Vector3.new(814, 104, 2230)
                                     botFollowState.autoGunsBusy = true
@@ -27630,7 +27667,6 @@ end
                     stopProtectMonitoring()
                     protectedPlayer, botLeader, botFollowing = target, target, true
                     botAttackTarget, autoDefend, botOrbit = nil, true, true
-                    loopAttackTarget = nil
                     botAutoArrest = false
                     botArrestGeneration = botArrestGeneration + 1
                     orbitStart = os.clock()
@@ -27642,7 +27678,6 @@ end
                     stopProtectMonitoring()
                     protectedPlayer, botLeader, botFollowing = nil, nil, false
                     botAttackTarget, autoDefend, botOrbit = nil, false, false
-                    loopAttackTarget = nil
                     startBotAutoHvH(target)
                 end
             elseif command == "unautohvh" or command == "stophvh" then
@@ -27651,16 +27686,6 @@ end
                 local target = findCommandPlayer(argument)
                 if target and not isBotListener(target) and target ~= player and target ~= selectedController then
                     stopProtectMonitoring()
-                    protectedPlayer, botLeader, botFollowing = nil, nil, false
-                    botAttackTarget, autoDefend, botOrbit = target, false, false
-                end
-            elseif command == "loopkill" then
-                local target = findCommandPlayer(argument)
-                if target and not isBotListener(target) and target ~= player and target ~= selectedController then
-                    stopProtectMonitoring()
-                    -- Keep the Player reference even if their Character dies/respawns.
-                    -- Only .stop clears loopAttackTarget.
-                    loopAttackTarget = target
                     protectedPlayer, botLeader, botFollowing = nil, nil, false
                     botAttackTarget, autoDefend, botOrbit = target, false, false
                 end
@@ -27862,7 +27887,6 @@ end
                 stopProtectMonitoring()
             end
             if other == botAttackTarget then botAttackTarget = nil end
-            if other == loopAttackTarget then loopAttackTarget = nil end
         end)
         -- Bot Listener movement runs every Heartbeat with no artificial follow delay.
         ydConnect(RunService.Heartbeat, function()
@@ -27873,17 +27897,6 @@ end
             local root = char and char:FindFirstChild("HumanoidRootPart")
             local humanoid = char and char:FindFirstChildOfClass("Humanoid")
             if not root or not humanoid or humanoid.Health <= 0 then return end
-            -- A loop attack takes priority and reselects the same player after respawn.
-            -- Other commands do not cancel it; .stop explicitly ends the loop.
-            if loopAttackTarget then
-                if loopAttackTarget.Parent ~= Players or isBotListener(loopAttackTarget)
-                    or loopAttackTarget == player or loopAttackTarget == selectedController then
-                    loopAttackTarget = nil
-                    botAttackTarget = nil
-                else
-                    botAttackTarget = loopAttackTarget
-                end
-            end
             -- Never attack the protected player or the current formation leader, even
             -- if the protected player was changed after an attack was assigned.
             if isBotListener(botAttackTarget) or botAttackTarget == protectedPlayer or botAttackTarget == botLeader or botAttackTarget == player or botAttackTarget == selectedController then
@@ -27892,7 +27905,6 @@ end
             local attackRoot = botAttackTarget and botAttackTarget.Character and botAttackTarget.Character:FindFirstChild("HumanoidRootPart")
             local attackHum = botAttackTarget and botAttackTarget.Character and botAttackTarget.Character:FindFirstChildOfClass("Humanoid")
             if botAttackTarget and (not attackRoot or not attackHum or attackHum.Health <= 0 or botAttackTarget.Parent ~= Players) then
-                -- Keep loop target while dead so it is attacked again after respawn.
                 botAttackTarget = nil
                 attackRoot = nil
             end
@@ -27903,7 +27915,7 @@ end
                 local angle = (activeSlot() - 1) * (math.pi / 3)
                 local offset = CFrame.new(math.sin(angle) * 2.8, 0, math.cos(angle) * 2.8)
                 applyBotPhysicsStick(root, attackRoot, attackRoot.CFrame * offset)
-                -- .kill/.loopkill resolve into botAttackTarget; .protect uses controller-only RageKill.
+                -- .kill resolves into botAttackTarget; .protect uses controller-only RageKill.
                 -- Use that Player directly for the supplied ShootEvent target instead
                 -- of a hard-coded workspace username, while retaining Melee Aura.
                 shootBotTarget(botAttackTarget)
