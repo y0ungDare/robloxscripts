@@ -26404,6 +26404,26 @@ end
             botFollowState.handle = nil
             botFollowState.handleFor = nil
         end
+
+        -- Original physics stick/follow mechanism for every bot formation.
+        -- Place the bot, copy the anchor's velocity, then point the physics
+        -- replication root/ref at the anchor (leader or attack target).
+        local function applyBotPhysicsStick(root, anchorRoot, anchorCFrame)
+            if not root or not anchorRoot then return end
+            if anchorCFrame then root.CFrame = anchorCFrame end
+            root.AssemblyLinearVelocity = anchorRoot.AssemblyLinearVelocity
+            root.AssemblyAngularVelocity = Vector3.zero
+            if botFollowSH then
+                if botFollowState.handleFor ~= anchorRoot then
+                    botFollowState.handle = botFollowMakeHandle(anchorRoot)
+                    botFollowState.handleFor = anchorRoot
+                end
+                pcall(botFollowSH, root, "PhysicsRepRootPart", anchorRoot)
+                if botFollowState.handle then
+                    pcall(botFollowSH, root, "PhysicsRepRootRef", botFollowState.handle)
+                end
+            end
+        end
         -- Bot Anti-AFK automatically follows the Bot Listener state.
         local botAntiAFK = false
         local botAntiAFKConnection = nil
@@ -27498,6 +27518,7 @@ end
                 end
                 local root = char and char:FindFirstChild("HumanoidRootPart")
                 if root then
+                    clearBotRelative(root)
                     root.AssemblyLinearVelocity = Vector3.zero
                     root.AssemblyAngularVelocity = Vector3.zero
                 end
@@ -27877,7 +27898,7 @@ end
             if attackRoot then
                 local angle = (activeSlot() - 1) * (math.pi / 3)
                 local offset = CFrame.new(math.sin(angle) * 2.8, 0, math.cos(angle) * 2.8)
-                root.CFrame = attackRoot.CFrame * offset
+                applyBotPhysicsStick(root, attackRoot, attackRoot.CFrame * offset)
                 -- .kill/.loopkill resolve into botAttackTarget; .protect uses controller-only RageKill.
                 -- Use that Player directly for the supplied ShootEvent target instead
                 -- of a hard-coded workspace username, while retaining Melee Aura.
@@ -27897,27 +27918,19 @@ end
                         local center = leaderRoot.Position
                         local radius = protectedPlayer == botLeader and PROTECT_ORBIT_RADIUS or 12
                         local destination = center + Vector3.new(math.cos(angle) * radius, 0, math.sin(angle) * radius)
-                        root.CFrame = CFrame.lookAt(destination, Vector3.new(center.X, destination.Y, center.Z))
+                        applyBotPhysicsStick(root, leaderRoot,
+                            CFrame.lookAt(destination, Vector3.new(center.X, destination.Y, center.Z)))
                     else
                         -- Original supplied stick/follow code: direct Heartbeat placement,
                         -- copy target velocity, zero angular velocity, then set the
                         -- physics replication root/ref to the controller/leader.
                         local followOffset = formationOffset(collisionFreeSlot(leaderRoot))
-                        if botFollowState.handleFor ~= leaderRoot then
-                            botFollowState.handle = botFollowMakeHandle(leaderRoot)
-                            botFollowState.handleFor = leaderRoot
-                        end
-                        root.CFrame = leaderRoot.CFrame * followOffset
-                        root.AssemblyLinearVelocity = leaderRoot.AssemblyLinearVelocity
-                        root.AssemblyAngularVelocity = Vector3.zero
-                        if botFollowSH then
-                            pcall(botFollowSH, root, "PhysicsRepRootPart", leaderRoot)
-                            if botFollowState.handle then
-                                pcall(botFollowSH, root, "PhysicsRepRootRef", botFollowState.handle)
-                            end
-                        end
+                        applyBotPhysicsStick(root, leaderRoot, leaderRoot.CFrame * followOffset)
                     end
                 end
+            elseif botFollowState.handleFor then
+                -- Release the stick when no formation is active.
+                clearBotRelative(root)
             end
         end)
         -- Target selector rows were removed; no refreshTargets callback remains.
