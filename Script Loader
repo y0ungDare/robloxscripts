@@ -26714,6 +26714,115 @@ end
             end)
         end
 
+        -- Anti-Kick V2, Anti-Kick V3, Anti-Kick V4 and Anti-Force Kick from the
+        -- Host menu. All four follow the Bot Receiver button: they start when
+        -- Bot Receiver turns ON and stop when it turns OFF.
+        local botKickGuard = {
+            generation = 0, connections = {}, prompts = {}, modifiedCars = {}
+        }
+
+        local function stopBotKickGuard()
+            local state = botKickGuard
+            state.generation += 1
+            while #state.connections > 0 do
+                local connection = table.remove(state.connections)
+                pcall(function() connection:Disconnect() end)
+            end
+            for part, values in pairs(state.modifiedCars) do
+                if part.Parent then
+                    pcall(function()
+                        part.CanCollide, part.CanTouch = values[1], values[2]
+                    end)
+                end
+            end
+            state.modifiedCars = {}
+            for _, prompt in pairs(state.prompts) do
+                pcall(function() prompt:Destroy() end)
+            end
+            state.prompts = {}
+            if getgenv then getgenv().ReplicationDisabled = false end
+            if type(setsimulationradius) == "function" then
+                pcall(setsimulationradius, math.huge)
+            end
+            pcall(function() player.ReplicationFocus = workspace end)
+        end
+
+        local function startBotKickGuard(generation)
+            local state = botKickGuard
+            if getgenv then getgenv().ReplicationDisabled = true end
+            local runService = game:GetService("RunService")
+
+            -- Anti-Kick V2 and Anti-Kick V4: keep the simulation radius at zero.
+            task.spawn(function()
+                while botMode and state.generation == generation do
+                    if type(setsimulationradius) == "function" then
+                        pcall(setsimulationradius, 0)
+                    end
+                    task.wait()
+                end
+            end)
+
+            -- Anti-Kick V3: zero simulation radius and clear the replication focus.
+            local steppedConnection = runService.Stepped:Connect(function()
+                if not botMode or state.generation ~= generation then return end
+                if getgenv then getgenv().ReplicationDisabled = true end
+                if type(setsimulationradius) == "function" then
+                    pcall(setsimulationradius, 0)
+                end
+                player.ReplicationFocus = nil
+            end)
+            table.insert(state.connections, steppedConnection)
+
+            -- Anti-Force Kick: disable car collisions and add hidden seat prompts.
+            local cars = workspace:FindFirstChild("CarContainer")
+            if not cars then return end
+            local function getHumanoid()
+                local h = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
+                return h and h.Health > 0 and h or nil
+            end
+            local function modifyCarPart(part)
+                if not part:IsA("BasePart") or part.CollisionGroup == "Wheels" then return end
+                state.modifiedCars[part] = state.modifiedCars[part] or {part.CanCollide, part.CanTouch}
+                part.CanCollide, part.CanTouch = false, false
+                if not (part:IsA("Seat") or part:IsA("VehicleSeat")) or part.Name ~= part.ClassName or state.prompts[part] then return end
+                local prompt = Instance.new("ProximityPrompt")
+                prompt.ActionText, prompt.MaxActivationDistance, prompt.RequiresLineOfSight = "Enter", 10, false
+                prompt.Enabled = false
+                prompt.Parent = part
+                state.prompts[part] = prompt
+                prompt.Triggered:Connect(function()
+                    if not botMode or state.generation ~= generation then return end
+                    local h = getHumanoid()
+                    if h then pcall(function() part:Sit(h) end) end
+                end)
+            end
+            table.insert(state.connections, cars.DescendantAdded:Connect(modifyCarPart))
+            for _, part in ipairs(cars:GetDescendants()) do
+                if part:IsA("BasePart") then modifyCarPart(part) end
+            end
+            task.spawn(function()
+                while botMode and state.generation == generation do
+                    local h = getHumanoid()
+                    for seat, prompt in pairs(state.prompts) do
+                        if seat.Parent and prompt.Parent then
+                            prompt.Enabled = not seat.Occupant and not (h and h.SeatPart)
+                        end
+                    end
+                    if type(setsimulationradius) == "function" then
+                        pcall(setsimulationradius, 0)
+                    end
+                    task.wait()
+                end
+            end)
+        end
+
+        local function setBotAntiKickExtras(enabled)
+            stopBotKickGuard()
+            if enabled and botMode then
+                startBotKickGuard(botKickGuard.generation)
+            end
+        end
+
         -- Bot Anti-Sit: keep the humanoid out of the seated state while listening.
         local botAntiSitConnection = nil
         local function setBotAntiSit(enabled)
@@ -26805,6 +26914,7 @@ end
             setBotAntiAFK(enabled)
             setBotAntiTaze(enabled)
             setBotAntiKick(enabled)
+            setBotAntiKickExtras(enabled)
             setBotAntiSit(enabled)
             setBotNoAnimations(enabled)
 
