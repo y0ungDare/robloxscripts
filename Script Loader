@@ -27198,7 +27198,7 @@ end
         botHelp.TextYAlignment = Enum.TextYAlignment.Top
         botHelp.TextXAlignment = Enum.TextXAlignment.Left
         botHelp.TextColor3 = Color3.fromRGB(170, 225, 230)
-        botHelp.Text = "BOT COMMANDS (type in Roblox chat):\n.give username perms  - owner grants access\n.remove username perms  - owner revokes access\n.bots username1,username2,...  - register bot accounts as allies (.bots clear resets)\n.autoarrest  - toggle original Arrest Aura on all bots\n.autohvh username/nickname  - AutoHvH target\n.unautohvh  - stop AutoHvH\n.check perms  - show permitted players\n.protect / .protect username  - orbit; RageKill whoever kills the bot controller\n.kill username  - repeat attack\n.orbit  - circle the controller\n.orbit username  - circle that player\n.bring  - teleport bots to controller\n.stage  - teleport bots to stage coordinates\n.follow  - follow controller\n.follow username  - follow that player\n.dance  - dance\n.form1  - two rows behind current target\n.form2  - wide line at current target\n.formc  - six-position U formation\n.stop  - stop all bot actions in place"
+        botHelp.Text = "BOT COMMANDS (type in Roblox chat):\n.give username perms  - owner grants access\n.remove username perms  - owner revokes access\n.bots username1,username2,...  - register bot accounts as allies (.bots clear resets)\n.autoarrest  - toggle original Arrest Aura on all bots\n.autohvh username/nickname  - add AutoHvH target (repeat for more)\n.unautohvh  - stop AutoHvH\n.check perms  - show permitted players\n.protect / .protect username  - orbit; RageKill whoever kills the bot controller\n.kill username  - repeat attack\n.orbit  - circle the controller\n.orbit username  - circle that player\n.bring  - teleport bots to controller\n.stage  - teleport bots to stage coordinates\n.follow  - follow controller\n.follow username  - follow that player\n.dance  - dance\n.form1  - two rows behind current target\n.form2  - wide line at current target\n.formc  - six-position U formation\n.stop  - stop all bot actions in place"
         botHelp.ZIndex = 73
         -- Bot Menu localization: command syntax, usernames and URL stay unchanged.
         -- Uses the same six languages as the existing Language button.
@@ -27227,7 +27227,7 @@ end
             {".remove username perms", "owner revokes access", "el dueño quita el acceso", "le propriétaire retire l'accès", "所有者が権限を削除", "所有者撤销权限", "Besitzer entzieht Zugriff"},
             {".autoarrest", "toggle original Arrest Aura on all bots", "activar/desactivar Arrest Aura en todos los bots", "activer/désactiver Arrest Aura sur tous les bots", "全ボットのArrest Aura切替", "切换所有机器人的 Arrest Aura", "Arrest Aura für alle Bots umschalten"},
             {".autoguns", "toggle MP5 auto-get/equip; repeats after respawn", "activar MP5 automático; se repite al reaparecer", "activer le MP5 automatique; recommence après réapparition", "MP5自動取得/装備を切替・復活後も再取得", "切换 MP5 自动获取/装备；重生后重新获取", "MP5 automatisch holen/ausrüsten; nach Respawn erneut"},
-            {".autohvh username/nickname", "AutoHvH that player", "AutoHvH a ese jugador", "AutoHvH ce joueur", "そのプレイヤーをAutoHvH", "对该玩家执行 AutoHvH", "AutoHvH gegen diesen Spieler"},
+            {".autohvh username/nickname", "Add AutoHvH target (repeat for more)", "AutoHvH a ese jugador", "AutoHvH ce joueur", "そのプレイヤーをAutoHvH", "对该玩家执行 AutoHvH", "AutoHvH gegen diesen Spieler"},
             {".unautohvh", "stop AutoHvH", "detener AutoHvH", "arrêter AutoHvH", "AutoHvHを停止", "停止 AutoHvH", "AutoHvH stoppen"},
             {".check perms", "show permitted players", "mostrar jugadores autorizados", "afficher les joueurs autorisés", "許可されたプレイヤーを表示", "显示已授权玩家", "Berechtigte Spieler anzeigen"},
             {".bots username1,username2,...", "register bot accounts as allies (.bots clear resets)", "registrar bots como aliados (.bots clear restablece)", "enregistrer les bots comme alliés (.bots clear réinitialise)", "ボットを味方として登録（.bots clearで解除）", "将机器人登记为队友（.bots clear 重置）", "Bot-Konten als Verbündete registrieren (.bots clear setzt zurück)"},
@@ -27355,13 +27355,13 @@ end
             return found
         end
         -- AutoHvH bot command: .autohvh username/nickname
+        -- Each .autohvh adds a target. One worker cycles through all saved targets.
         local botAutoHvH = false
-        local botAutoHvHTarget = nil
+        local botAutoHvHTarget = nil -- target currently attacked by the worker
+        local botAutoHvHTargets = {} -- list of { target = Player, name = Username, userId = UserId }
         local botAutoHvHBusy = false
         local botAutoHvHLastAction = 0
         local botAutoHvHStopKill = false
-        local botAutoHvHName = nil -- saved target Username, used when the target rejoins
-        local botAutoHvHUserId = nil -- saved target UserId, used when the target rejoins
 
         local function botHvHHasKnife()
             local ch = player.Character
@@ -27444,46 +27444,59 @@ end
         local function stopBotAutoHvH()
             botAutoHvH = false
             botAutoHvHTarget = nil
-            botAutoHvHName = nil
-            botAutoHvHUserId = nil
+            botAutoHvHTargets = {}
             botAutoHvHBusy = false
             botAutoHvHStopKill = true
         end
 
         local function startBotAutoHvH(target)
             if not target or target == player or target == selectedController or isBotListener(target) then return end
-            stopBotAutoHvH()
-            botAutoHvH = true
-            botAutoHvHTarget = target
-            botAutoHvHName = target.Name
-            botAutoHvHUserId = target.UserId
+            -- Same account already saved: refresh it instead of adding a duplicate.
+            for _, entry in ipairs(botAutoHvHTargets) do
+                if entry.userId == target.UserId or (entry.name and entry.name:lower() == target.Name:lower()) then
+                    entry.target = target
+                    entry.name = target.Name
+                    entry.userId = target.UserId
+                    return
+                end
+            end
+            table.insert(botAutoHvHTargets, { target = target, name = target.Name, userId = target.UserId })
             botAutoHvHStopKill = false
+            if botAutoHvH then return end -- worker is already running and will pick up the new target
+            botAutoHvH = true
             task.spawn(function()
-                while ydAlive and botMode and botAutoHvH and botAutoHvHTarget == target do
+                local index = 0
+                while ydAlive and botMode and botAutoHvH do
+                    local count = #botAutoHvHTargets
+                    if count == 0 then break end
+                    index = index % count + 1
+                    local entry = botAutoHvHTargets[index]
+                    local target = entry.target
                     -- Keep AutoHvH active if the target leaves. When the same account
                     -- (UserId, then Username) rejoins, lock onto that new Player.
-                    if target.Parent ~= Players then
+                    if not target or target.Parent ~= Players then
                         local rejoined = nil
                         for _, candidate in ipairs(Players:GetPlayers()) do
                             if candidate ~= player and candidate ~= selectedController
                                 and not isBotListener(candidate)
-                                and ((botAutoHvHUserId and candidate.UserId == botAutoHvHUserId)
-                                    or (botAutoHvHName and candidate.Name:lower() == botAutoHvHName:lower())) then
+                                and ((entry.userId and candidate.UserId == entry.userId)
+                                    or (entry.name and candidate.Name:lower() == entry.name:lower())) then
                                 rejoined = candidate
                                 break
                             end
                         end
                         if rejoined then
                             target = rejoined
-                            botAutoHvHTarget = target
-                            botAutoHvHName = target.Name
-                            botAutoHvHUserId = target.UserId
-                            botAutoHvHLastAction = 0
-                            botAutoHvHBusy = false
+                            entry.target = target
+                            entry.name = target.Name
+                            entry.userId = target.UserId
                         else
-                            task.wait(0.25)
-                            continue
+                            target = nil
                         end
+                    end
+                    if not target then
+                        task.wait(0.1)
+                        continue
                     end
                     local ok, err = pcall(function()
                         if botAutoHvHBusy or os.clock() - botAutoHvHLastAction < 0.5 then return end
@@ -27502,6 +27515,7 @@ end
                             action = function() botHvHKill(target) end
                         end
                         if not action then return end
+                        botAutoHvHTarget = target
                         botAutoHvHBusy = true
                         botAutoHvHLastAction = os.clock()
                         task.spawn(function()
@@ -27514,7 +27528,7 @@ end
                     if not ok then warn("[Bot AutoHvH]", err); botAutoHvHBusy = false end
                     task.wait(0.05)
                 end
-                if botAutoHvHTarget == target then stopBotAutoHvH() end
+                if botAutoHvH then stopBotAutoHvH() end
             end)
         end
 
