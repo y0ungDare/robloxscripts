@@ -27321,19 +27321,6 @@ end
         botBarSend.TextColor3 = Color3.fromRGB(15, 9, 35)
         botBarSend.TextSize = 14
         botBarSend.ZIndex = 74
-        local botBarSuggest = Instance.new("ScrollingFrame")
-        botBarSuggest.Name = "BotCommandBarSuggest"
-        botBarSuggest.Parent = developerPage
-        botBarSuggest.Position = UDim2.new(0, 8, 1, -73)
-        botBarSuggest.Size = UDim2.new(1, -16, 0, 0)
-        botBarSuggest.BackgroundColor3 = Color3.fromRGB(15, 9, 35)
-        botBarSuggest.BackgroundTransparency = 0.08
-        botBarSuggest.BorderSizePixel = 0
-        botBarSuggest.ScrollBarThickness = 3
-        botBarSuggest.ScrollBarImageColor3 = Color3.fromRGB(0, 255, 255)
-        botBarSuggest.CanvasSize = UDim2.fromOffset(0, 0)
-        botBarSuggest.Visible = false
-        botBarSuggest.ZIndex = 75
         local function controlRow(name, caption, y)
             local b = row(scroll, name, caption, y, 73)
             b.Position = UDim2.fromOffset(0, y)
@@ -28163,52 +28150,6 @@ end
             end
             botCmdsInline.CanvasSize = UDim2.fromOffset(0, y + 4)
         end
-        -- Live command suggestions while typing in the command bar.
-        local function hideBotBarSuggest()
-            botBarSuggest.Visible = false
-        end
-        local function refreshBotBarSuggest()
-            for _, child in ipairs(botBarSuggest:GetChildren()) do child:Destroy() end
-            if not botBarBox:IsFocused() then hideBotBarSuggest() return end
-            local typed = botBarBox.Text:lower():gsub("%c", ""):match("^%s*(.-)%s*$")
-            if typed == "" then hideBotBarSuggest() return end
-            if typed:sub(1, 1) ~= "." then typed = "." .. typed end
-            local token = typed:match("^([^%s]+)") or typed
-            local matches = {}
-            for _, row in ipairs(botCommandRows) do
-                if row[1]:lower():sub(1, #token) == token then
-                    table.insert(matches, row)
-                end
-            end
-            if #matches == 0 then hideBotBarSuggest() return end
-            local visibleCount = math.min(#matches, 6)
-            local i = botLanguageIndex
-            for index = 1, visibleCount do
-                local row = matches[index]
-                local item = Instance.new("TextButton")
-                item.Parent = botBarSuggest
-                item.Position = UDim2.fromOffset(0, (index - 1) * 22)
-                item.Size = UDim2.new(1, -4, 0, 21)
-                item.BackgroundColor3 = Color3.fromRGB(15, 9, 35)
-                item.BackgroundTransparency = 0.15
-                item.BorderSizePixel = 0
-                item.Font = Enum.Font.RobotoCondensed
-                item.TextSize = 13
-                item.TextXAlignment = Enum.TextXAlignment.Left
-                item.TextTruncate = Enum.TextTruncate.AtEnd
-                item.TextColor3 = Color3.fromRGB(170, 225, 230)
-                item.Text = row[1] .. "  -  " .. row[i + 1]
-                item.ZIndex = 76
-                item.Activated:Connect(function()
-                    botBarBox.Text = row[1]
-                    botBarBox:CaptureFocus()
-                    refreshBotBarSuggest()
-                end)
-            end
-            botBarSuggest.CanvasSize = UDim2.fromOffset(0, visibleCount * 22)
-            botBarSuggest.Size = UDim2.new(1, -16, 0, visibleCount * 22)
-            botBarSuggest.Visible = true
-        end
         local function sendBotBarCommand(rawText)
             if type(rawText) ~= "string" then return end
             local text = rawText:gsub("%c", " "):match("^%s*(.-)%s*$")
@@ -28216,7 +28157,6 @@ end
             if text:sub(1, 1) ~= "." then text = "." .. text end
             if text:lower():match("^%.cmds%s*$") then
                 botBarBox.Text = ""
-                hideBotBarSuggest()
                 if botCmdsInline.Visible then
                     botCmdsInline.Visible = false
                 else
@@ -28246,13 +28186,8 @@ end
         botBarSend.Activated:Connect(function()
             sendBotBarCommand(botBarBox.Text)
         end)
-        botBarBox:GetPropertyChangedSignal("Text"):Connect(refreshBotBarSuggest)
-        botBarBox.Focused:Connect(refreshBotBarSuggest)
         botBarBox.FocusLost:Connect(function(enterPressed)
             if enterPressed then sendBotBarCommand(botBarBox.Text) end
-            task.delay(0.15, function()
-                if botBarBox.Parent and not botBarBox:IsFocused() then hideBotBarSuggest() end
-            end)
         end)
         -- Bot Receiver side: poll the mailbox file every 0.1 s. Each listening
         -- bot obeys only the selected controller (or a permitted player).
