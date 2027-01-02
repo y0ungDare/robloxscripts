@@ -28016,8 +28016,11 @@ end
                 revengeActiveStrikes -= 1
                 if revengeActiveStrikes <= 0 then
                     revengeActiveStrikes = 0
-                    botFollowing = revengeSavedFollowing
-                    if revengeSavedFollowing then botLeader = revengeSavedLeader end
+                    -- Restore follow/orbit only while .protect or .revenge is still on.
+                    if botRevenge then
+                        botFollowing = revengeSavedFollowing
+                        if revengeSavedFollowing then botLeader = revengeSavedLeader end
+                    end
                 end
             end)
         end
@@ -30269,6 +30272,40 @@ end)()
             end
             return ((player.UserId % 6) + 1)
         end
+        -- .protect orbit ring: return this bot's position and the number of
+        -- live bots in the same roster, so all bots share the circle without gaps.
+        local function botOrbitGroup()
+            local members = {}
+            if rosterConfigured then
+                table.insert(members, player)
+                for _, candidate in ipairs(Players:GetPlayers()) do
+                    if candidate ~= player and listenerRoster[candidate.UserId] then
+                        table.insert(members, candidate)
+                    end
+                end
+            end
+            if #members == 0 then
+                -- No roster yet: keep the stable six-slot ring.
+                return activeSlot(), 6
+            end
+            table.sort(members, function(a, b) return a.UserId < b.UserId end)
+            local live = {}
+            for _, candidate in ipairs(members) do
+                if candidate == player then
+                    table.insert(live, candidate)
+                else
+                    local character = candidate.Character
+                    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+                    if character and humanoid and humanoid.Health > 0 then
+                        table.insert(live, candidate)
+                    end
+                end
+            end
+            for i, candidate in ipairs(live) do
+                if candidate == player then return i, #live end
+            end
+            return 1, math.max(#live, 1)
+        end
         -- Resolve duplicate formation slots using stable UserId priority.
         -- The lower-UserId bot keeps a contested spot; the other bot chooses
         -- an available spot. Check nearby bots regardless of roster delivery,
@@ -30483,7 +30520,7 @@ end)()
             {".unautohvh username/nickname", "stop AutoHvH for that player only", "detener AutoHvH solo para ese jugador", "arrêter AutoHvH pour ce joueur seulement", "そのプレイヤーだけAutoHvHを停止", "仅停止对该玩家的 AutoHvH", "AutoHvH nur für diesen Spieler stoppen"},
             {".cmds", "open the draggable command list", "abrir la lista de comandos", "ouvrir la liste des commandes", "コマンド一覧を開く", "打开可拖动的命令列表", "Befehlsliste öffnen"},
             {".kill username", "repeat attack", "repetir ataque", "attaquer à répétition", "繰り返し攻撃", "重复攻击", "Wiederholt angreifen"},
-            {".protect [username]", "toggle Shoot Back + RageKill for the controller, or protect that player", "activar/desactivar RageKill contra quien mate al controlador", "activer/désactiver RageKill contre le tueur du contrôleur", "操作する人を倒した相手にRageKillを切替", "切换对杀死控制者的玩家执行 RageKill", "RageKill gegen den Killer des Steuernden umschalten"},
+            {".protect [username]", "toggle Shoot Back + RageKill + orbit ring around the controller, or around that player", "activar/desactivar RageKill + órbita alrededor del controlador o de ese jugador", "activer/désactiver RageKill + orbite autour du contrôleur ou de ce joueur", "操作する人またはそのプレイヤーの周囲を回るRageKill＋軌道を切替", "切换对控制者或该玩家的 RageKill + 环绕队列", "RageKill + Orbit-Ring um den Steuernden oder diesen Spieler umschalten"},
             {".orbit", "circle the controller", "rodear al controlador", "tourner autour du contrôleur", "操作する人の周囲を回る", "围绕控制者旋转", "Steuernden umkreisen"},
             {".orbit username", "circle that player", "rodear a ese jugador", "tourner autour du joueur", "そのプレイヤーの周囲を回る", "围绕该玩家旋转", "Spieler umkreisen"},
             {".bring", "teleport bots to controller", "teletransportar bots al controlador", "téléporter les bots au contrôleur", "ボットを操作する人へ転送", "将机器人传送至控制者", "Bots zum Steuernden teleportieren"},
@@ -30978,6 +31015,21 @@ end)()
             end)
         end
 
+        -- .protect orbit ring: bots circle the protected player in an even
+        -- formation so the ring has no gaps while Shoot Back and RageKill stay on.
+        local function startProtectOrbit(target)
+            if not target or target.Parent ~= Players then return end
+            protectedPlayer, botLeader, botFollowing = target, target, true
+            botAttackTarget, autoDefend, botOrbit = nil, false, true
+            orbitStart = os.clock()
+        end
+        local function stopProtectOrbit()
+            if not protectedPlayer or protectedPlayer ~= botLeader then return end
+            protectedPlayer, botLeader, botFollowing = nil, nil, false
+            botOrbit = false
+            local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+            if root then clearBotRelative(root) end
+        end
         local function performBotCommand(command, argument, sender)
             local char = player.Character
             local humanoid = char and char:FindFirstChildOfClass("Humanoid")
@@ -31038,19 +31090,22 @@ end)()
                     botRevenge = true
                     startRevengeMonitoring()
                     setShootBack(true)
+                    startProtectOrbit(playerTarget)
                     print("[y0ungDare Bot] .protect = ON for " .. playerTarget.Name
-                        .. ": Shoot Back (damage) + Killfeed RageKill active.")
+                        .. ": Shoot Back (damage) + Killfeed RageKill + orbit ring active.")
                 else
                     botRevenge = not botRevenge
                     if botRevenge then
                         revengeTarget = nil
                         startRevengeMonitoring()
                         setShootBack(true)
-                        print("[y0ungDare Bot] .protect = ON: Shoot Back (controller damage) + Killfeed RageKill active.")
+                        startProtectOrbit(revengeGetTarget())
+                        print("[y0ungDare Bot] .protect = ON: Shoot Back (controller damage) + Killfeed RageKill + orbit ring active.")
                     else
                         revengeTarget = nil
                         stopRevengeMonitoring()
                         setShootBack(false)
+                        stopProtectOrbit()
                         print("[y0ungDare Bot] .protect = OFF.")
                     end
                 end
@@ -31407,14 +31462,25 @@ end)()
             elseif botFollowing and botLeader and botLeader.Parent == Players then
                 local leaderRoot = botLeader.Character and botLeader.Character:FindFirstChild("HumanoidRootPart")
                 if leaderRoot then
-                    if botOrbit then
+                    if botOrbit and protectedPlayer and protectedPlayer == botLeader then
+                        -- .protect orbit ring: split the full circle between the
+                        -- live bots so no gap is left in the ring.
+                        local synchronizedTime = workspace:GetServerTimeNow()
+                        local groupIndex, groupCount = botOrbitGroup()
+                        local angle = synchronizedTime * 0.75 + (groupIndex - 1) * (2 * math.pi / groupCount)
+                        local center = leaderRoot.Position
+                        local radius = PROTECT_ORBIT_RADIUS + math.max(0, groupCount - 4) * 0.6
+                        local destination = center + Vector3.new(math.cos(angle) * radius, 0, math.sin(angle) * radius)
+                        applyBotPhysicsStick(root, leaderRoot,
+                            CFrame.lookAt(destination, Vector3.new(center.X, destination.Y, center.Z)))
+                    elseif botOrbit then
                         -- All clients share the server clock: os.clock() differs
                         -- per bot and previously caused orbit phase collisions.
                         local synchronizedTime = workspace:GetServerTimeNow()
                         local slot = activeSlot()
                         local angle = synchronizedTime * 0.75 + (slot - 1) * (2 * math.pi / 6)
                         local center = leaderRoot.Position
-                        local radius = protectedPlayer == botLeader and PROTECT_ORBIT_RADIUS or 12
+                        local radius = 12
                         local destination = center + Vector3.new(math.cos(angle) * radius, 0, math.sin(angle) * radius)
                         applyBotPhysicsStick(root, leaderRoot,
                             CFrame.lookAt(destination, Vector3.new(center.X, destination.Y, center.Z)))
